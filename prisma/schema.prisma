@@ -1,0 +1,109 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model StoreSetting {
+  id                    String   @id @default("default")
+  storeName             String   @default("USA Vibes")
+  tagline               String   @default("Moda seleccionada en EE. UU. · Envío directo a todo Ecuador")
+  currency              String   @default("USD")
+  stagnantDaysThreshold Int      @default(30)
+  salesTaxRate          Float    @default(0.07)
+  shippingFlatRate      Float    @default(5.0)
+  whatsappNumber        String   @default("+593 99 000 0000")
+  updatedAt             DateTime @updatedAt
+}
+
+model Product {
+  id               String              @id @default(cuid())
+  sku              String              @unique
+  title            String
+  brand            String              @default("Selección USA")
+  category         String              @default("Ropa")
+  size             String
+  color            String
+  material         String
+  description      String?
+  originStore      String?
+  costUsd          Float
+  extraCostUsd     Float               @default(0)
+  salePriceUsd     Float
+  stock            Int
+  initialStock     Int
+  status           String              @default("ACTIVO") // ACTIVO | EN_TRANSITO | ARCHIVADO
+  originalImageUrl String
+  enhancedImageUrl String?
+  aiEnhanced       Boolean             @default(false)
+  rawTranscript    String?
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+  lastSoldAt       DateTime?
+  archivedAt       DateTime?
+  movements        InventoryMovement[]
+  orderItems       OrderItem[]
+
+  @@index([status, stock])
+  @@index([category])
+}
+
+model InventoryMovement {
+  id            String   @id @default(cuid())
+  productId     String
+  product       Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  type          String // INGRESO_US | SUMA_DUPLICADO | VENTA_WEB | VENTA_POS | AJUSTE | ARCHIVADO_AUTO
+  quantityDelta Int
+  note          String?
+  createdAt     DateTime @default(now())
+
+  @@index([productId])
+  @@index([createdAt])
+}
+
+model Order {
+  id              String      @id @default(cuid())
+  orderNumber     String      @unique
+  channel         String // ECOMMERCE | POS_ECUADOR | WHATSAPP
+  status          String      @default("PAGADO") // PAGADO | PENDIENTE_TRANSFERENCIA | ENVIADO | ENTREGADO
+  paymentMethod   String // PAYPHONE | TARJETA_ONLINE | TRANSFERENCIA | EFECTIVO
+  customerName    String
+  customerEmail   String?
+  customerPhone   String?
+  shippingCity    String?
+  shippingAddress String?
+  subtotalUsd     Float
+  shippingUsd     Float       @default(0)
+  totalUsd        Float
+  totalCostUsd    Float
+  profitUsd       Float
+  notes           String?
+  createdAt       DateTime    @default(now())
+  items           OrderItem[]
+
+  @@index([createdAt])
+  @@index([channel])
+}
+
+model OrderItem {
+  id            String  @id @default(cuid())
+  orderId       String
+  order         Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId     String
+  product       Product @relation(fields: [productId], references: [id])
+  skuSnapshot   String
+  titleSnapshot String
+  sizeSnapshot  String
+  colorSnapshot String
+  quantity      Int
+  unitCostUsd   Float
+  unitPriceUsd  Float
+  lineTotalUsd  Float
+  lineProfitUsd Float
+
+  @@index([orderId])
+  @@index([productId])
+}

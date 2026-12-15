@@ -1,0 +1,93 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --color-background: #FBF9F6;
+  --color-foreground: #141413;
+  --font-sans: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-serif: "Cormorant Garamond", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --font-mono: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+}
+
+/* Fondo llamativo predeterminado (Modo Claro) */
+.bg-boutique-canvas {
+  background-color: #FFFBF5;
+  background-image:
+    radial-gradient(ellipse 68% 52% at 10% 0%, rgba(251, 146, 60, 0.24), transparent 62%),
+    radial-gradient(ellipse 62% 50% at 92% 8%, rgba(20, 184, 166, 0.20), transparent 60%),
+    radial-gradient(ellipse 58% 48% at 52% 42%, rgba(244, 114, 182, 0.14), transparent 65%),
+    radial-gradient(ellipse 60% 50% at 85% 92%, rgba(250, 204, 21, 0.16), transparent 60%),
+    linear-gradient(180deg, #FFFBF5 0%, #FFF7EE 48%, #F8F4EE 100%);
+  background-attachment: scroll;
+}
+
+/* Fondo llamativo (Modo Oscuro) */
+.dark .bg-boutique-canvas {
+  background-color: #090B12;
+  background-image:
+    radial-gradient(ellipse 65% 50% at 12% 0%, rgba(245, 158, 11, 0.20), transparent 60%),
+    radial-gradient(ellipse 60% 48% at 90% 10%, rgba(20, 184, 166, 0.22), transparent 58%),
+    radial-gradient(ellipse 55% 45% at 50% 48%, rgba(168, 85, 247, 0.14), transparent 64%),
+    radial-gradient(ellipse 58% 48% at 82% 95%, rgba(236, 72, 153, 0.12), transparent 60%),
+    linear-gradient(180deg, #090B12 0%, #0E121D 52%, #0A0D16 100%);
+  background-attachment: scroll;
+}
+
+@media (min-width: 768px) {
+  .bg-boutique-canvas,
+  .dark .bg-boutique-canvas {
+    background-attachment: fixed;
+  }
+}
+
+html,
+body {
+  min-height: 100dvh;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Evitar zoom automático en Safari iOS al tocar inputs */
+@media (max-width: 640px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Ocultar scrollbar en carriles horizontales táctiles */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Safe area para celulares con barra gestual inferior */
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+/* Estilos de impresión dedicados para etiquetas SKU/QR (Paso 3) */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #printable-label-area,
+  #printable-label-area * {
+    visibility: visible;
+  }
+  #printable-label-area {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100%;
+    background: #ffffff;
+    padding: 0;
+    margin: 0;
+    box-shadow: none !important;
+    border: none !important;
+  }
+}
