@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ShoppingBag,
   Search,
@@ -19,6 +20,10 @@ import {
   CreditCard,
   Building2,
   Smartphone,
+  User,
+  Lock,
+  Shield,
+  Package,
 } from "lucide-react";
 import type { CartItem, ProductDTO } from "@/lib/types";
 import { useAppPreferences } from "./AppPreferencesProvider";
@@ -55,6 +60,7 @@ export default function StorefrontClient({
   settings,
 }: StorefrontClientProps) {
   const { t } = useAppPreferences();
+  const router = useRouter();
 
   const [products, setProducts] = useState<ProductDTO[]>(initialProducts);
   const [search, setSearch] = useState("");
@@ -65,6 +71,37 @@ export default function StorefrontClient({
   const [cartOpen, setCartOpen] = useState(false);
   const [checkoutStep, setCheckoutStep] = useState<"cart" | "checkout" | "success">("cart");
   const [detailProduct, setDetailProduct] = useState<ProductDTO | null>(null);
+
+  // Modal de Login integrado en la tienda (un solo link: usavibes.com.pe)
+  const [loginOpen, setLoginOpen] = useState(false);
+  const [loginEmail, setLoginEmail] = useState("admin@usavibes.com");
+  const [loginPassword, setLoginPassword] = useState("");
+  const [loginLoading, setLoginLoading] = useState(false);
+  const [loginError, setLoginError] = useState<string | null>(null);
+
+  async function handleStoreLogin(targetEmail: string, targetPassword: string) {
+    setLoginLoading(true);
+    setLoginError(null);
+    try {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: targetEmail, password: targetPassword }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setLoginError(data.error || "Credenciales incorrectas.");
+        return;
+      }
+      setLoginOpen(false);
+      router.push("/admin");
+      router.refresh();
+    } catch {
+      setLoginError("Error de conexión al iniciar sesión.");
+    } finally {
+      setLoginLoading(false);
+    }
+  }
 
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
@@ -249,13 +286,17 @@ export default function StorefrontClient({
           <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             <ThemeLangToggle compact />
 
-            <Link
-              href="/admin"
-              className="inline-flex items-center gap-1 px-2.5 sm:px-3.5 py-2 rounded-full border border-[#D6CFC5] dark:border-white/20 bg-white/85 dark:bg-white/10 hover:bg-[#141413] hover:text-white dark:hover:bg-[#F59E0B] dark:hover:text-[#090B12] transition-all text-[11px] sm:text-xs font-semibold"
+            <button
+              type="button"
+              onClick={() => {
+                setLoginError(null);
+                setLoginOpen(true);
+              }}
+              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-full border border-[#D6CFC5] dark:border-white/20 bg-white/85 dark:bg-white/10 hover:bg-[#141413] hover:text-white dark:hover:bg-[#F59E0B] dark:hover:text-[#090B12] transition-all text-[11px] sm:text-xs font-semibold cursor-pointer"
             >
-              <Sparkles className="w-3.5 h-3.5 text-[#D97706] dark:text-[#FBBF24]" />
-              <span>{t("adminPanelBtn")}</span>
-            </Link>
+              <User className="w-3.5 h-3.5" />
+              <span>{t("loginBtn")}</span>
+            </button>
 
             <button
               type="button"
@@ -303,21 +344,20 @@ export default function StorefrontClient({
                 {t("heroSubtitle")}
               </p>
 
-              <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3 pt-1">
+              <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-1">
                 <a
                   href="#catalogo"
-                  className="inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-3.5 rounded-full bg-gradient-to-r from-[#141413] via-[#1C1917] to-[#0F766E] dark:from-[#F59E0B] dark:to-[#EA580C] text-white dark:text-[#090B12] active:scale-[0.98] transition-all text-xs sm:text-sm font-semibold shadow-lg"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-gradient-to-r from-[#141413] via-[#1C1917] to-[#0F766E] dark:from-[#F59E0B] dark:to-[#EA580C] text-white dark:text-[#090B12] active:scale-[0.98] transition-all text-sm font-semibold shadow-lg"
                 >
                   {t("exploreCta")}
                   <ArrowRight className="w-4 h-4" />
                 </a>
-                <Link
-                  href="/admin"
-                  className="inline-flex items-center justify-center gap-1.5 px-4 sm:px-6 py-3.5 rounded-full border border-[#D6CFC5] dark:border-white/20 bg-white/85 dark:bg-white/10 backdrop-blur-md active:scale-[0.98] transition-all text-xs sm:text-sm font-semibold"
+                <a
+                  href="#proceso"
+                  className="inline-flex items-center justify-center gap-1.5 px-5 py-3.5 rounded-full border border-[#D6CFC5] dark:border-white/20 bg-white/85 dark:bg-white/10 backdrop-blur-md active:scale-[0.98] transition-all text-sm font-semibold"
                 >
-                  <Sparkles className="w-4 h-4 text-[#D97706] dark:text-[#FBBF24] shrink-0" />
-                  <span className="truncate">{t("tryAdminCta")}</span>
-                </Link>
+                  {t("navHowItWorks")}
+                </a>
               </div>
 
               <div className="grid grid-cols-3 gap-3 pt-4 border-t border-[#E8E0D5] dark:border-white/10 max-w-lg">
@@ -637,12 +677,16 @@ export default function StorefrontClient({
               WhatsApp Ecuador: {settings.whatsappNumber} · Beta MVP
             </p>
           </div>
-          <Link
-            href="/admin"
-            className="text-xs px-4 py-2.5 rounded-full border border-white/20 hover:bg-white hover:text-[#141413] transition-colors font-medium"
+          <button
+            type="button"
+            onClick={() => {
+              setLoginError(null);
+              setLoginOpen(true);
+            }}
+            className="text-xs px-4 py-2.5 rounded-full border border-white/20 hover:bg-white hover:text-[#141413] transition-colors font-medium cursor-pointer"
           >
             {t("footerAdminLink")}
-          </Link>
+          </button>
         </div>
       </footer>
 
@@ -1053,6 +1097,115 @@ export default function StorefrontClient({
                 )}
               </div>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* Modal de Login Integrado (un solo link para Tienda + Admin/Almacén) */}
+      {loginOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4"
+          onClick={() => setLoginOpen(false)}
+        >
+          <div
+            className="bg-white dark:bg-[#111625] text-[#141413] dark:text-[#F5F5F4] rounded-t-3xl sm:rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-white/20 space-y-5 pb-safe"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <span className="inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.16em] text-[#0F766E] dark:text-[#2DD4BF] font-bold">
+                  <Sparkles className="w-3 h-3" />
+                  {settings.storeName}
+                </span>
+                <h3 className="font-serif text-2xl font-semibold mt-0.5">{t("loginTitle")}</h3>
+                <p className="text-xs text-[#78716C] dark:text-[#A1A1AA] mt-0.5">
+                  {t("loginSubtitle")}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setLoginOpen(false)}
+                className="p-1.5 rounded-full hover:bg-[#F5F2EC] dark:hover:bg-white/10 cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleStoreLogin(loginEmail, loginPassword);
+              }}
+              className="space-y-3.5"
+            >
+              <div>
+                <label className="block text-xs font-medium text-[#57534E] dark:text-[#D4D4D8] mb-1">
+                  {t("emailField")}
+                </label>
+                <input
+                  required
+                  type="email"
+                  value={loginEmail}
+                  onChange={(e) => setLoginEmail(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#FBF9F6] dark:bg-white/5 border border-[#E2DBD1] dark:border-white/15 text-base sm:text-sm focus:outline-none focus:border-[#141413] dark:focus:border-[#F59E0B]"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-[#57534E] dark:text-[#D4D4D8] mb-1">
+                  {t("passwordField")}
+                </label>
+                <input
+                  required
+                  type="password"
+                  value={loginPassword}
+                  onChange={(e) => setLoginPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#FBF9F6] dark:bg-white/5 border border-[#E2DBD1] dark:border-white/15 text-base sm:text-sm focus:outline-none focus:border-[#141413] dark:focus:border-[#F59E0B]"
+                />
+              </div>
+
+              {loginError && (
+                <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-600 dark:text-red-400">
+                  {loginError}
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={loginLoading}
+                className="w-full py-3.5 rounded-full bg-gradient-to-r from-[#141413] to-[#0F766E] dark:from-[#F59E0B] dark:to-[#EA580C] text-white dark:text-[#090B12] text-sm font-semibold inline-flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+              >
+                <Lock className="w-4 h-4" />
+                {loginLoading ? t("processingBtn") : t("signInBtn")}
+              </button>
+            </form>
+
+            {/* Accesos rápidos Beta */}
+            <div className="pt-3 border-t border-[#F0ECE6] dark:border-white/10 space-y-2">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-[#78716C] dark:text-[#A1A1AA]">
+                {t("quickDemoAccess")}
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  disabled={loginLoading}
+                  onClick={() => handleStoreLogin("admin@usavibes.com", "admin123")}
+                  className="py-2.5 px-3 rounded-xl bg-[#FBF9F6] dark:bg-white/5 border border-[#E2DBD1] dark:border-white/15 hover:border-[#141413] dark:hover:border-[#F59E0B] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <Shield className="w-3.5 h-3.5 text-[#D97706]" />
+                  Admin
+                </button>
+                <button
+                  type="button"
+                  disabled={loginLoading}
+                  onClick={() => handleStoreLogin("almacen@usavibes.com", "almacen123")}
+                  className="py-2.5 px-3 rounded-xl bg-[#FBF9F6] dark:bg-white/5 border border-[#E2DBD1] dark:border-white/15 hover:border-[#0F766E] dark:hover:border-[#2DD4BF] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <Package className="w-3.5 h-3.5 text-[#0F766E]" />
+                  Almacén
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       )}

@@ -3,7 +3,7 @@ import { AppPreferencesProvider } from "@/components/AppPreferencesProvider";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "USA Vibes | Moda EE. UU. → Ecuador & Inventario IA (Beta)",
+  title: "USA Vibes | Moda seleccionada en EE. UU. · Ecuador",
   description:
     "Tienda online curada en Estados Unidos con envío inmediato a Ecuador y sistema de inventario, etiquetado SKU/QR y Estudio IA.",
   manifest: "/manifest.json",
