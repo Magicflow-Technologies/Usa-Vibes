@@ -7,6 +7,39 @@
  */
 export const USA_VIBES_CREAM_BG = "#F5EFE6";
 
+/**
+ * Comprime fotos pesadas de cámara de celular (12MP / 5-8MB) a máx 1200px JPEG (~150KB)
+ * para subida instantánea en 4G/5G y recorte IA fluido sin saturar memoria del teléfono.
+ */
+export async function compressMobilePhoto(
+  file: File,
+  maxDimension = 1200,
+  quality = 0.86
+): Promise<{ dataUrl: string; base64: string; mimeType: string }> {
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const img = await loadImageFromSrc(objectUrl);
+    const w = img.naturalWidth || img.width;
+    const h = img.naturalHeight || img.height;
+    const scale = Math.min(1, maxDimension / Math.max(w, h));
+    const targetW = Math.max(1, Math.round(w * scale));
+    const targetH = Math.max(1, Math.round(h * scale));
+
+    const canvas = document.createElement("canvas");
+    canvas.width = targetW;
+    canvas.height = targetH;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("Canvas context unavailable");
+
+    ctx.drawImage(img, 0, 0, targetW, targetH);
+    const dataUrl = canvas.toDataURL("image/jpeg", quality);
+    const [, base64 = ""] = dataUrl.split(",");
+    return { dataUrl, base64, mimeType: "image/jpeg" };
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
+
 async function loadImageFromSrc(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new window.Image();

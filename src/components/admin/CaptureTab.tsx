@@ -16,7 +16,7 @@ import {
   Bell,
 } from "lucide-react";
 import type { DuplicateCandidate, ExtractedGarment, ProductDTO } from "@/lib/types";
-import { enhanceGarmentToCreamStudio } from "@/lib/clientStudio";
+import { compressMobilePhoto, enhanceGarmentToCreamStudio } from "@/lib/clientStudio";
 import { useAppPreferences } from "../AppPreferencesProvider";
 import LabelPrintModal from "./LabelPrintModal";
 
@@ -57,9 +57,13 @@ type BrowserSpeechRecognition = {
   lang: string;
   continuous: boolean;
   interimResults: boolean;
+  maxAlternatives?: number;
   onresult: (event: {
+    resultIndex?: number;
     results: ArrayLike<{ isFinal?: boolean; 0: { transcript: string } }>;
   }) => void;
+  onerror?: (event: { error?: string }) => void;
+  onend?: () => void;
   start: () => void;
   stop: () => void;
   abort: () => void;
@@ -99,6 +103,19 @@ export default function CaptureTab({
   const [recordedAudioMime, setRecordedAudioMime] = useState<string>("audio/webm");
   const [transcribingFallback, setTranscribingFallback] = useState(false);
   const [audioAppliedBanner, setAudioAppliedBanner] = useState<string | null>(null);
+  const [serverHasCloudAudioAI, setServerHasCloudAudioAI] = useState(false);
+  const voiceModeRef = useRef<"speech" | "recorder" | null>(null);
+  const finalSpeechRef = useRef<string>("");
+  const userStoppedSpeechRef = useRef<boolean>(false);
+
+  useEffect(() => {
+    fetch("/api/ai/status", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.hasGroq || d.hasGemini) setServerHasCloudAudioAI(true);
+      })
+      .catch(() => {});
+  }, []);
 
   const [processingAI, setProcessingAI] = useState(false);
   const [extracted, setExtracted] = useState<ExtractedGarment | null>(null);
@@ -156,18 +173,26 @@ export default function CaptureTab({
     };
   }, []);
 
-  function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+  async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      const dataUrl = String(reader.result);
-      setImagePreview(dataUrl);
-      const [meta, b64] = dataUrl.split(",");
-      setImageBase64(b64 ?? null);
-      setImageMime(meta.match(/data:(.*?);/)?.[1] || file.type || "image/jpeg");
-    };
-    reader.readAsDataURL(file);
+    setErrorMsg(null);
+    try {
+      const compressed = await compressMobilePhoto(file, 1200, 0.86);
+      setImagePreview(compressed.dataUrl);
+      setImageBase64(compressed.base64);
+      setImageMime(compressed.mimeType);
+    } catch {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = String(reader.result);
+        setImagePreview(dataUrl);
+        const [meta, b64] = dataUrl.split(",");
+        setImageBase64(b64 ?? null);
+        setImageMime(meta.match(/data:(.*?);/)?.[1] || file.type || "image/jpeg");
+      };
+      reader.readAsDataURL(file);
+    }
   }
 
   function cleanupMicHandles() {
@@ -178,15 +203,22 @@ export default function CaptureTab({
     mediaStreamRef.current?.getTracks().forEach((tr) => tr.stop());
     mediaStreamRef.current = null;
     mediaRecorderRef.current = null;
+    voiceModeRef.current = null;
   }
 
   async function finalizeRecorder(): Promise<{ base64: string | null; mimeType: string }> {
+    userStoppedSpeechRef.current = true;
     try {
       speechRecRef.current?.stop();
     } catch {
       // Ignore
     }
     speechRecRef.current = null;
+
+    if (voiceModeRef.current === "speech") {
+      cleanupMicHandles();
+      return { base64: null, mimeType: "audio/webm" };
+    }
 
     const recorder = mediaRecorderRef.current;
     if (!recorder || recorder.state === "inactive") {
@@ -224,6 +256,105 @@ export default function CaptureTab({
     setAudioAppliedBanner(null);
     setRecordedAudioBase64(null);
     preRecordingTextRef.current = textNote.trim();
+    finalSpeechRef.current = "";
+    userStoppedSpeechRef.current = false;
+
+    const win = window as unknown as {
+      SpeechRecognition?: new () => BrowserSpeechRecognition;
+      webkitSpeechRecognition?: new () => BrowserSpeechRecognition;
+    };
+    const SpeechRec = win.SpeechRecognition || win.webkitSpeechRecognition;
+
+    // IMPORTANTE EN CELULARES: solo un motor puede usar el micrófono a la vez.
+    // 1) Si el navegador soporta SpeechRecognition y NO hay Groq/Gemini cloud activo (o para dictado en vivo inmediato en Android/Chrome),
+    //    usamos EXCLUSIVAMENTE SpeechRecognition (sin abrir MediaRecorder que bloquea el micrófono móvil).
+    if (SpeechRec && !serverHasCloudAudioAI) {
+      try {
+        const rec = new SpeechRec();
+        rec.lang = lang === "en" ? "en-US" : "es-EC";
+        rec.continuous = false; // Más estable en Chrome Android (re-inicia limpio en onend)
+        rec.interimResults = true;
+        rec.maxAlternatives = 1;
+
+        rec.onresult = (event) => {
+          let interim = "";
+          const startIdx = event.resultIndex ?? 0;
+          for (let i = startIdx; i < event.results.length; i++) {
+            const resItem = event.results[i];
+            const piece = resItem[0]?.transcript?.trim() || "";
+            if (!piece) continue;
+            if (resItem.isFinal) {
+              finalSpeechRef.current = finalSpeechRef.current
+                ? `${finalSpeechRef.current} ${piece}`
+                : piece;
+            } else {
+              interim = interim ? `${interim} ${piece}` : piece;
+            }
+          }
+
+          const combinedSpoken = [finalSpeechRef.current, interim].filter(Boolean).join(" ").trim();
+          const prefix = preRecordingTextRef.current;
+          const nextText = [prefix, combinedSpoken].filter(Boolean).join(" ").trim();
+          setTextNote(nextText);
+          latestTextRef.current = nextText;
+        };
+
+        rec.onerror = (ev) => {
+          const code = ev?.error;
+          if (code === "not-allowed" || code === "service-not-allowed") {
+            userStoppedSpeechRef.current = true;
+            cleanupMicHandles();
+            setVoiceStage("idle");
+            setErrorMsg(
+              lang === "en"
+                ? "Microphone permission denied. Allow microphone access in browser settings."
+                : "Permiso de micrófono denegado. Habilita el micrófono en el candado de la barra del navegador."
+            );
+          } else if (code === "audio-capture") {
+            userStoppedSpeechRef.current = true;
+            cleanupMicHandles();
+            setVoiceStage("idle");
+            setErrorMsg(
+              "No se detectó micrófono disponible. Cierra otras apps que usen el micrófono o usa el 🎤 de tu teclado."
+            );
+          }
+        };
+
+        rec.onend = () => {
+          // En móvil continuous=false termina tras una pausa; si el usuario no pulsó Detener/Aceptar, continúa escuchando
+          if (!userStoppedSpeechRef.current && voiceModeRef.current === "speech") {
+            try {
+              rec.start();
+            } catch {
+              cleanupMicHandles();
+              setVoiceStage("recorded");
+            }
+          }
+        };
+
+        speechRecRef.current = rec;
+        voiceModeRef.current = "speech";
+        rec.start();
+        setVoiceStage("recording");
+        setRecordingSeconds(0);
+        timerRef.current = setInterval(() => {
+          setRecordingSeconds((s) => s + 1);
+        }, 1000);
+        return;
+      } catch {
+        // Fallback a MediaRecorder si SpeechRec falla al arrancar
+      }
+    }
+
+    // 2) Modo MediaRecorder exclusivo (cuando GROQ_API_KEY/GEMINI_API_KEY está activo en el servidor o en navegadores sin SpeechRecognition)
+    if (!serverHasCloudAudioAI && !SpeechRec) {
+      setErrorMsg(
+        lang === "en"
+          ? "This mobile browser doesn't support native live dictation. Tap the 🎤 button on your phone keyboard inside the text box, or add GROQ_API_KEY on the server."
+          : "Este navegador móvil no soporta dictado nativo directo. Toca el 🎤 del teclado de tu celular dentro del recuadro para dictar al instante (o configura GROQ_API_KEY en el servidor)."
+      );
+      return;
+    }
 
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -237,6 +368,7 @@ export default function CaptureTab({
       };
 
       mediaRecorderRef.current = recorder;
+      voiceModeRef.current = "recorder";
       recorder.start();
       setVoiceStage("recording");
       setRecordingSeconds(0);
@@ -244,41 +376,11 @@ export default function CaptureTab({
       timerRef.current = setInterval(() => {
         setRecordingSeconds((s) => s + 1);
       }, 1000);
-
-      // Escribe en vivo directamente dentro del textarea principal
-      const win = window as unknown as {
-        SpeechRecognition?: new () => BrowserSpeechRecognition;
-        webkitSpeechRecognition?: new () => BrowserSpeechRecognition;
-      };
-      const SpeechRec = win.SpeechRecognition || win.webkitSpeechRecognition;
-      if (SpeechRec) {
-        try {
-          const rec = new SpeechRec();
-          rec.lang = lang === "en" ? "en-US" : "es-EC";
-          rec.continuous = true;
-          rec.interimResults = true;
-          rec.onresult = (event) => {
-            let spoken = "";
-            for (let i = 0; i < event.results.length; i++) {
-              spoken += event.results[i][0].transcript + " ";
-            }
-            const cleanSpoken = spoken.trim();
-            const prefix = preRecordingTextRef.current;
-            const nextText = prefix ? `${prefix} ${cleanSpoken}` : cleanSpoken;
-            setTextNote(nextText);
-            latestTextRef.current = nextText;
-          };
-          speechRecRef.current = rec;
-          rec.start();
-        } catch {
-          // Optional
-        }
-      }
     } catch {
       setErrorMsg(
         lang === "en"
-          ? "Could not access microphone. You can type manually in the box below."
-          : "No se pudo acceder al micrófono. Puedes escribir directamente en el recuadro."
+          ? "Could not access microphone. Allow mic permissions or type below."
+          : "No se pudo acceder al micrófono. Revisa los permisos del navegador o escribe directamente en el recuadro."
       );
     }
   }
@@ -320,6 +422,7 @@ export default function CaptureTab({
   }
 
   function handleCancelAction() {
+    userStoppedSpeechRef.current = true;
     try {
       speechRecRef.current?.abort();
     } catch {
