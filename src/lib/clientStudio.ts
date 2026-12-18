@@ -5,7 +5,7 @@
  * Quita el fondo real con IA (@imgly/background-removal) y coloca la prenda
  * centrada sobre un estudio crema cálido con iluminación suave y sombra sutil.
  */
-export const USA_VIBES_CREAM_BG = "#F5EFE6";
+export const USA_VIBES_CREAM_BG = "#FDF6E6";
 
 /**
  * Comprime fotos pesadas de cámara de celular (12MP / 5-8MB) a máx 1200px JPEG (~150KB)
@@ -131,11 +131,11 @@ export async function enhanceGarmentToCreamStudio(
       const ctx = canvas.getContext("2d");
       if (!ctx) return null;
 
-      // 1. Fondo crema cálido uniforme (#F5EFE6) con iluminación suave de estudio boutique
+      // 1. Fondo crema cálido uniforme (#FDF6E6, exacto al logo oficial de USA Vibes) con iluminación suave de estudio
       const baseGrad = ctx.createLinearGradient(0, 0, 0, H);
-      baseGrad.addColorStop(0, "#F9F5EE");
-      baseGrad.addColorStop(0.55, "#F5EFE6");
-      baseGrad.addColorStop(1, "#EDE5D8");
+      baseGrad.addColorStop(0, "#FFFBF2");
+      baseGrad.addColorStop(0.55, "#FDF6E6");
+      baseGrad.addColorStop(1, "#F5EBD7");
       ctx.fillStyle = baseGrad;
       ctx.fillRect(0, 0, W, H);
 

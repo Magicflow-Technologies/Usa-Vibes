@@ -127,9 +127,11 @@ export default function LabelPrintModal({
                     )}
                   </div>
                   <div className="min-w-0 flex-1 space-y-1">
-                    <p className="text-[9px] font-bold tracking-[0.2em] uppercase text-[#57534E]">
-                      {storeName}
-                    </p>
+                    <img
+                      src="/brand/logo-transparent.png"
+                      alt={storeName}
+                      className="h-6 w-auto object-contain"
+                    />
                     <p className="text-xs font-semibold leading-tight line-clamp-2">
                       {product.title}
                     </p>
@@ -155,7 +157,11 @@ export default function LabelPrintModal({
                         {qrDataUrl && <img src={qrDataUrl} alt={product.sku} className="w-full h-full" />}
                       </div>
                       <div className="min-w-0 flex-1 text-[10px]">
-                        <p className="font-bold tracking-widest uppercase text-[#78716C]">{storeName}</p>
+                        <img
+                          src="/brand/logo-transparent.png"
+                          alt={storeName}
+                          className="h-4 w-auto object-contain mb-0.5"
+                        />
                         <p className="font-semibold text-xs truncate">{product.title}</p>
                         <p>
                           Talla {product.size} · {product.color}

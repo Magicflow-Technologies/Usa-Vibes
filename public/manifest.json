@@ -1,16 +1,17 @@
 {
-  "name": "USA Vibes — Tienda & Inventario IA",
+  "name": "USA Vibes — Glow & Shop, Justo para ti",
   "short_name": "USA Vibes",
-  "description": "E-commerce y gestión inteligente de inventario EE. UU. → Ecuador con IA",
+  "description": "Moda seleccionada en EE. UU. · Glow & Shop, Justo para ti",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#FFFBF5",
-  "theme_color": "#141413",
+  "background_color": "#FDF6E6",
+  "theme_color": "#2B2927",
   "icons": [
     {
-      "src": "/favicon.ico",
-      "sizes": "64x64 32x32 24x24 16x16",
-      "type": "image/x-icon"
+      "src": "/brand/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }

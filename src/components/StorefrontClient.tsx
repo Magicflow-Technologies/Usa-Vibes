@@ -28,6 +28,7 @@ import {
 import type { CartItem, ProductDTO } from "@/lib/types";
 import { useAppPreferences } from "./AppPreferencesProvider";
 import ThemeLangToggle from "./ThemeLangToggle";
+import BrandLogo from "./BrandLogo";
 
 interface StoreSettings {
   storeName: string;
@@ -264,13 +265,8 @@ export default function StorefrontClient({
       <header className="sticky top-0 z-30 bg-white/80 dark:bg-[#0B0F1A]/85 backdrop-blur-xl border-b border-[#E8E0D5]/80 dark:border-white/10">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-20 flex items-center justify-between gap-2">
           <div className="flex items-center gap-6 min-w-0">
-            <Link href="/" className="group flex flex-col min-w-0">
-              <span className="font-serif text-xl sm:text-3xl font-semibold tracking-[0.12em] leading-none truncate">
-                {settings.storeName}
-              </span>
-              <span className="text-[9px] sm:text-[10px] tracking-[0.18em] uppercase text-[#78716C] dark:text-[#A1A1AA] mt-0.5 truncate">
-                {t("usCurated")}
-              </span>
+            <Link href="/" className="group flex items-center shrink-0">
+              <BrandLogo variant="header" alt={settings.storeName} />
             </Link>
 
             <nav className="hidden lg:flex items-center gap-6 text-sm text-[#57534E] dark:text-[#D4D4D8]">
@@ -671,10 +667,10 @@ export default function StorefrontClient({
       {/* Footer */}
       <footer className="bg-[#141413] dark:bg-[#05070D] text-[#D6D3D1] py-8 mt-10 border-t border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
-          <div>
-            <p className="font-serif text-2xl text-white tracking-[0.12em]">{settings.storeName}</p>
-            <p className="text-xs text-[#A8A29E] mt-1">
-              WhatsApp Ecuador: {settings.whatsappNumber} · Beta MVP
+          <div className="flex flex-col items-center sm:items-start gap-2">
+            <BrandLogo variant="footer" alt={settings.storeName} />
+            <p className="text-xs text-[#A8A29E]">
+              WhatsApp Ecuador: {settings.whatsappNumber} · Glow &amp; Shop, Justo para ti
             </p>
           </div>
           <button
@@ -1112,15 +1108,14 @@ export default function StorefrontClient({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3">
-              <div>
-                <span className="inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.16em] text-[#0F766E] dark:text-[#2DD4BF] font-bold">
-                  <Sparkles className="w-3 h-3" />
-                  {settings.storeName}
-                </span>
-                <h3 className="font-serif text-2xl font-semibold mt-0.5">{t("loginTitle")}</h3>
-                <p className="text-xs text-[#78716C] dark:text-[#A1A1AA] mt-0.5">
-                  {t("loginSubtitle")}
-                </p>
+              <div className="space-y-2">
+                <BrandLogo variant="dark-header" alt={settings.storeName} />
+                <div>
+                  <h3 className="font-serif text-2xl font-semibold">{t("loginTitle")}</h3>
+                  <p className="text-xs text-[#78716C] dark:text-[#A1A1AA] mt-0.5">
+                    {t("loginSubtitle")}
+                  </p>
+                </div>
               </div>
               <button
                 type="button"

@@ -6,6 +6,7 @@ import { Shield, Package, ArrowLeft, Lock, Sparkles } from "lucide-react";
 import type { SessionUser } from "@/lib/auth";
 import { useAppPreferences } from "../AppPreferencesProvider";
 import ThemeLangToggle from "../ThemeLangToggle";
+import BrandLogo from "../BrandLogo";
 
 interface AdminLoginGateProps {
   storeName: string;
@@ -65,11 +66,8 @@ export default function AdminLoginGate({
       <div className="max-w-4xl w-full mx-auto my-5 sm:my-8 grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-stretch">
         {/* Login Form */}
         <div className="lg:col-span-6 bg-white/88 dark:bg-[#111625]/90 backdrop-blur-xl rounded-3xl border border-white/90 dark:border-white/15 p-6 sm:p-8 shadow-xl shadow-black/10 space-y-6">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F0FDFA] dark:bg-[#0F766E]/25 text-[#0F766E] dark:text-[#2DD4BF] text-[11px] font-semibold">
-              <Sparkles className="w-3.5 h-3.5" />
-              {storeName} · Beta MVP
-            </div>
+          <div className="space-y-3">
+            <BrandLogo variant="card" alt={storeName} />
             <h1 className="font-serif text-3xl font-semibold">{t("loginTitle")}</h1>
             <p className="text-xs text-[#57534E] dark:text-[#A1A1AA] leading-relaxed">
               {t("loginSubtitle")}

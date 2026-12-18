@@ -21,6 +21,7 @@ import type { DuplicateCandidate, ProductDTO } from "@/lib/types";
 import type { SessionUser } from "@/lib/auth";
 import { useAppPreferences } from "../AppPreferencesProvider";
 import ThemeLangToggle from "../ThemeLangToggle";
+import BrandLogo from "../BrandLogo";
 import AdminLoginGate from "./AdminLoginGate";
 import CaptureTab, { type ExternalMergeEvent } from "./CaptureTab";
 import InventoryTab, { type InventoryFilterType } from "./InventoryTab";
@@ -225,25 +226,18 @@ export default function AdminDashboardClient({
       <header className="sticky top-0 z-30 bg-gradient-to-r from-[#141413] via-[#1C1F2B] to-[#0F3D3E] dark:from-[#070A12] dark:via-[#111827] dark:to-[#0A2E2F] text-[#FBF9F6] border-b border-white/10 shadow-lg shadow-black/15">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#F59E0B] to-[#0F766E] flex items-center justify-center shrink-0">
-              <Sparkles className="w-4 h-4 text-white" />
-            </div>
+            <BrandLogo variant="dark-header" alt={storeName} className="shrink-0" />
             <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <p className="font-serif text-lg sm:text-xl tracking-[0.1em] leading-none truncate">
-                  {storeName}
-                </p>
-                <span
-                  className={`md:hidden px-1.5 py-0.5 rounded-md text-[9px] font-bold uppercase ${
-                    isAdmin
-                      ? "bg-amber-400/20 text-amber-200"
-                      : "bg-teal-400/20 text-teal-200"
-                  }`}
-                >
-                  {isAdmin ? "Admin" : "Alm."}
-                </span>
-              </div>
-              <p className="hidden sm:block text-[10px] tracking-[0.16em] uppercase text-[#A8A29E] mt-0.5 truncate">
+              <span
+                className={`md:hidden inline-block px-2 py-0.5 rounded-md text-[10px] font-bold uppercase ${
+                  isAdmin
+                    ? "bg-amber-400/20 text-amber-200"
+                    : "bg-teal-400/20 text-teal-200"
+                }`}
+              >
+                {isAdmin ? "Admin" : "Alm."}
+              </span>
+              <p className="hidden sm:block text-[10px] tracking-[0.16em] uppercase text-[#D6D3D1] truncate">
                 {t("opsCenter")}
               </p>
             </div>

@@ -97,20 +97,30 @@ export default function StudioTab({
     if (!ctx) return;
 
     const grad = ctx.createLinearGradient(0, 0, 1080, 1350);
-    grad.addColorStop(0, "#FFFBF5");
-    grad.addColorStop(0.5, "#FFF4E6");
-    grad.addColorStop(1, "#F3EFEA");
+    grad.addColorStop(0, "#FDF6E6");
+    grad.addColorStop(0.55, "#FFF9EE");
+    grad.addColorStop(1, "#F7ECDA");
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    ctx.fillStyle = "#141413";
-    ctx.font = "600 40px Georgia, serif";
-    ctx.textAlign = "center";
-    ctx.fillText(storeName.toUpperCase(), 540, 86);
-
-    ctx.fillStyle = "#0F766E";
-    ctx.font = "600 18px sans-serif";
-    ctx.fillText("SELECCIÓN EE. UU. · DISPONIBLE EN ECUADOR", 540, 120);
+    // Estampar logo oficial de USA Vibes en la cabecera del Post 4:5
+    try {
+      const logoImg = new window.Image();
+      logoImg.crossOrigin = "anonymous";
+      logoImg.src = "/brand/logo-transparent.png";
+      await new Promise<void>((resolve, reject) => {
+        logoImg.onload = () => resolve();
+        logoImg.onerror = () => reject(new Error("Logo load failed"));
+      });
+      const logoH = 112;
+      const logoW = Math.round((logoImg.width / logoImg.height) * logoH);
+      ctx.drawImage(logoImg, (1080 - logoW) / 2, 26, logoW, logoH);
+    } catch {
+      ctx.fillStyle = "#2B2927";
+      ctx.font = "600 40px Georgia, serif";
+      ctx.textAlign = "center";
+      ctx.fillText(storeName.toUpperCase(), 540, 86);
+    }
 
     const frameX = 80;
     const frameY = 156;
@@ -317,12 +327,16 @@ export default function StudioTab({
                         alt="Estudio IA"
                         className="w-full h-full object-cover"
                       />
-                      <div className="absolute top-3 inset-x-3 flex items-center justify-between">
-                        <span className="px-2.5 py-1 rounded-full bg-white/90 text-[#141413] text-[10px] font-bold tracking-widest uppercase">
-                          {storeName}
-                        </span>
+                      <div className="absolute top-3 inset-x-3 flex items-center justify-between gap-2">
+                        <div className="px-2.5 py-1 rounded-xl bg-[#FDF6E6]/95 border border-[#F1A9A7]/50 shadow-xs">
+                          <img
+                            src="/brand/logo-transparent.png"
+                            alt={storeName}
+                            className="h-6 w-auto object-contain"
+                          />
+                        </div>
                         {includePriceOverlay && (
-                          <span className="px-3 py-1 rounded-full bg-[#141413] text-[#FDE68A] font-mono text-xs font-bold">
+                          <span className="px-3 py-1 rounded-full bg-[#2B2927] text-[#FDF6E6] font-mono text-xs font-bold">
                             ${selectedProduct.salePriceUsd.toFixed(0)} · {selectedProduct.size}
                           </span>
                         )}

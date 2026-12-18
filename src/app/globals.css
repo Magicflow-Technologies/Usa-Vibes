@@ -9,15 +9,15 @@
   --font-mono: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
 }
 
-/* Fondo llamativo predeterminado (Modo Claro) */
+/* Fondo llamativo predeterminado (Modo Claro armonizado con el logo USA Vibes: crema #FDF6E6 + rosa pastel #F1A9A7) */
 .bg-boutique-canvas {
-  background-color: #FFFBF5;
+  background-color: #FDF6E6;
   background-image:
-    radial-gradient(ellipse 68% 52% at 10% 0%, rgba(251, 146, 60, 0.24), transparent 62%),
-    radial-gradient(ellipse 62% 50% at 92% 8%, rgba(20, 184, 166, 0.20), transparent 60%),
-    radial-gradient(ellipse 58% 48% at 52% 42%, rgba(244, 114, 182, 0.14), transparent 65%),
-    radial-gradient(ellipse 60% 50% at 85% 92%, rgba(250, 204, 21, 0.16), transparent 60%),
-    linear-gradient(180deg, #FFFBF5 0%, #FFF7EE 48%, #F8F4EE 100%);
+    radial-gradient(ellipse 68% 52% at 10% 0%, rgba(241, 169, 167, 0.34), transparent 62%),
+    radial-gradient(ellipse 62% 50% at 92% 8%, rgba(251, 191, 36, 0.16), transparent 60%),
+    radial-gradient(ellipse 58% 48% at 52% 45%, rgba(244, 158, 165, 0.18), transparent 65%),
+    radial-gradient(ellipse 60% 50% at 85% 92%, rgba(20, 184, 166, 0.12), transparent 60%),
+    linear-gradient(180deg, #FDF6E6 0%, #FFF8EE 50%, #FBF2E3 100%);
   background-attachment: scroll;
 }
 

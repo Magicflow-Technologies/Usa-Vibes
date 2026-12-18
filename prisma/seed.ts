@@ -15,7 +15,7 @@ async function main() {
     create: {
       id: "default",
       storeName: "USA Vibes",
-      tagline: "Curaduría de moda desde EE. UU. · Entrega inmediata en Ecuador",
+      tagline: "Glow & Shop, Justo para ti · Envío a todo Ecuador",
       currency: "USD",
       stagnantDaysThreshold: 30,
       salesTaxRate: 0.07,

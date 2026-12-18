@@ -10,7 +10,7 @@ datasource db {
 model StoreSetting {
   id                    String   @id @default("default")
   storeName             String   @default("USA Vibes")
-  tagline               String   @default("Moda seleccionada en EE. UU. · Envío directo a todo Ecuador")
+  tagline               String   @default("Glow & Shop, Justo para ti · Envío a todo Ecuador")
   currency              String   @default("USD")
   stagnantDaysThreshold Int      @default(30)
   salesTaxRate          Float    @default(0.07)

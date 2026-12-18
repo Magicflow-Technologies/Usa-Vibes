@@ -3,9 +3,9 @@ import { AppPreferencesProvider } from "@/components/AppPreferencesProvider";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "USA Vibes | Moda seleccionada en EE. UU. · Ecuador",
+  title: "USA Vibes | Glow & Shop, Justo para ti",
   description:
-    "Tienda online curada en Estados Unidos con envío inmediato a Ecuador y sistema de inventario, etiquetado SKU/QR y Estudio IA.",
+    "USA Vibes — Glow & Shop, Justo para ti. Moda seleccionada en EE. UU. con envío a todo Ecuador.",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
