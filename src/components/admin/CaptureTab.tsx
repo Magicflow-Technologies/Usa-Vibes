@@ -1132,7 +1132,7 @@ export default function CaptureTab({
                   />
                 </div>
 
-                <div className="col-span-2 grid grid-cols-3 gap-2.5 sm:gap-3 pt-3 border-t border-[#F0ECE6] dark:border-white/10">
+                <div className="col-span-2 grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3 pt-3 border-t border-[#F0ECE6] dark:border-white/10">
                   <div>
                     <label className="block text-[11px] font-semibold text-[#57534E] dark:text-[#D4D4D8] mb-1">
                       {t("buyPriceLabel")}
@@ -1165,7 +1165,7 @@ export default function CaptureTab({
                       className={`${inputClass} font-mono font-bold`}
                     />
                   </div>
-                  <div>
+                  <div className="col-span-2 sm:col-span-1">
                     <label className="block text-[11px] font-semibold text-[#57534E] dark:text-[#D4D4D8] mb-1">
                       {t("qtyLabel")}
                     </label>

@@ -243,7 +243,7 @@ export default function AdminDashboardClient({
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+          <div className="flex items-center gap-1 sm:gap-2.5 shrink-0">
             <span
               className={`hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold border ${
                 isAdmin
@@ -442,9 +442,9 @@ export default function AdminDashboardClient({
             <Link
               href="/"
               aria-label={t("viewStoreBtn")}
-              className="inline-flex items-center gap-1.5 p-2 sm:px-3.5 sm:py-1.5 rounded-full bg-white text-[#141413] hover:bg-[#F2EDE6] transition-colors text-xs font-semibold shrink-0"
+              className="inline-flex items-center justify-center gap-1.5 min-w-8 h-8 sm:h-auto sm:px-3.5 sm:py-1.5 rounded-full bg-white text-[#141413] hover:bg-[#F2EDE6] transition-colors text-xs font-semibold shrink-0 active:scale-95"
             >
-              <Store className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
+              <Store className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">{t("viewStoreBtn")}</span>
             </Link>
 
@@ -453,9 +453,9 @@ export default function AdminDashboardClient({
               onClick={handleLogout}
               title={t("logoutBtn")}
               aria-label={t("logoutBtn")}
-              className="inline-flex items-center gap-1 p-2 sm:px-3 sm:py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-medium cursor-pointer"
+              className="inline-flex items-center justify-center gap-1 min-w-8 h-8 sm:h-auto sm:px-3 sm:py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-medium cursor-pointer active:scale-95"
             >
-              <LogOut className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
+              <LogOut className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">{t("logoutBtn")}</span>
             </button>
           </div>

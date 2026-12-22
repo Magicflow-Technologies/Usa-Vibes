@@ -295,12 +295,12 @@ export default function StudioTab({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-              <div className="space-y-2">
-                <span className="text-xs font-semibold uppercase tracking-wider text-[#78716C] dark:text-[#A1A1AA]">
-                  Original (Captura EE. UU.)
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-5">
+              <div className="space-y-1.5 sm:space-y-2">
+                <span className="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-[#78716C] dark:text-[#A1A1AA]">
+                  Original
                 </span>
-                <div className="aspect-[4/5] rounded-2xl overflow-hidden bg-[#F4F1EC] dark:bg-white/5 border border-[#E8E3DC] dark:border-white/10">
+                <div className="aspect-[3/4] sm:aspect-[4/5] rounded-2xl overflow-hidden bg-[#F4F1EC] dark:bg-white/5 border border-[#E8E3DC] dark:border-white/10">
                   <img
                     src={selectedProduct.originalImageUrl}
                     alt="Original"
@@ -309,17 +309,17 @@ export default function StudioTab({
                 </div>
               </div>
 
-              <div className="space-y-2">
-                <div className="flex items-center justify-between text-xs">
+              <div className="space-y-1.5 sm:space-y-2">
+                <div className="flex items-center justify-between text-[10px] sm:text-xs">
                   <span className="font-semibold uppercase tracking-wider text-[#0F766E] dark:text-[#2DD4BF] inline-flex items-center gap-1">
-                    <Sparkles className="w-3.5 h-3.5" />
-                    Vista Lista para Redes
+                    <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                    Estudio IA
                   </span>
-                  <span className="font-mono text-[10px] text-[#78716C] dark:text-[#A1A1AA]">
+                  <span className="hidden sm:inline font-mono text-[10px] text-[#78716C] dark:text-[#A1A1AA]">
                     1080×1350 (IG/WA)
                   </span>
                 </div>
-                <div className="relative aspect-[4/5] rounded-2xl overflow-hidden bg-[#F7F5F2] dark:bg-[#181E30] border-2 border-[#0F766E]/35 flex items-center justify-center">
+                <div className="relative aspect-[3/4] sm:aspect-[4/5] rounded-2xl overflow-hidden bg-[#FDF6E6] dark:bg-[#181E30] border-2 border-[#0F766E]/35 flex items-center justify-center">
                   {selectedProduct.enhancedImageUrl ? (
                     <>
                       <img
@@ -327,26 +327,26 @@ export default function StudioTab({
                         alt="Estudio IA"
                         className="w-full h-full object-cover"
                       />
-                      <div className="absolute top-3 inset-x-3 flex items-center justify-between gap-2">
-                        <div className="px-2.5 py-1 rounded-xl bg-[#FDF6E6]/95 border border-[#F1A9A7]/50 shadow-xs">
+                      <div className="absolute top-2 sm:top-3 inset-x-2 sm:inset-x-3 flex items-center justify-between gap-1">
+                        <div className="px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-lg sm:rounded-xl bg-[#FDF6E6]/95 border border-[#F1A9A7]/50 shadow-xs">
                           <img
                             src="/brand/logo-transparent.png"
                             alt={storeName}
-                            className="h-6 w-auto object-contain"
+                            className="h-4 sm:h-6 w-auto object-contain"
                           />
                         </div>
                         {includePriceOverlay && (
-                          <span className="px-3 py-1 rounded-full bg-[#2B2927] text-[#FDF6E6] font-mono text-xs font-bold">
+                          <span className="px-2 sm:px-3 py-0.5 sm:py-1 rounded-full bg-[#2B2927] text-[#FDF6E6] font-mono text-[10px] sm:text-xs font-bold shrink-0">
                             ${selectedProduct.salePriceUsd.toFixed(0)} · {selectedProduct.size}
                           </span>
                         )}
                       </div>
                     </>
                   ) : (
-                    <div className="text-center p-6 space-y-2">
-                      <ImageIcon className="w-10 h-10 text-[#A8A29E] mx-auto" />
-                      <p className="text-sm font-semibold">Aún sin mejorar</p>
-                      <p className="text-xs text-[#78716C] dark:text-[#A1A1AA]">
+                    <div className="text-center p-3 sm:p-6 space-y-1.5">
+                      <ImageIcon className="w-8 h-8 sm:w-10 sm:h-10 text-[#A8A29E] mx-auto" />
+                      <p className="text-xs sm:text-sm font-semibold">Sin mejorar</p>
+                      <p className="hidden sm:block text-xs text-[#78716C] dark:text-[#A1A1AA]">
                         Pulsa &ldquo;{t("enhanceBtn")}&rdquo; para prepararla para redes sociales.
                       </p>
                     </div>

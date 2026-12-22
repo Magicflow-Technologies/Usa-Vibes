@@ -288,9 +288,10 @@ export default function StorefrontClient({
                 setLoginError(null);
                 setLoginOpen(true);
               }}
-              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-full border border-[#D6CFC5] dark:border-white/20 bg-white/85 dark:bg-white/10 hover:bg-[#141413] hover:text-white dark:hover:bg-[#F59E0B] dark:hover:text-[#090B12] transition-all text-[11px] sm:text-xs font-semibold cursor-pointer"
+              aria-label={t("loginBtn")}
+              className="inline-flex items-center justify-center gap-1.5 h-8 sm:h-auto px-2.5 sm:px-3.5 sm:py-2 rounded-full border border-[#D6CFC5] dark:border-white/20 bg-white/85 dark:bg-white/10 hover:bg-[#141413] hover:text-white dark:hover:bg-[#F59E0B] dark:hover:text-[#090B12] transition-all text-[11px] sm:text-xs font-semibold active:scale-95 cursor-pointer"
             >
-              <User className="w-3.5 h-3.5" />
+              <User className="w-3.5 h-3.5 shrink-0" />
               <span>{t("loginBtn")}</span>
             </button>
 
@@ -301,11 +302,11 @@ export default function StorefrontClient({
                 setCartOpen(true);
               }}
               aria-label={t("bagBtn")}
-              className="relative inline-flex items-center gap-1.5 px-2.5 sm:px-4 py-2 rounded-full bg-gradient-to-r from-[#141413] to-[#292524] dark:from-[#0F766E] dark:to-[#0D9488] text-white text-xs font-semibold shadow-md cursor-pointer"
+              className="relative inline-flex items-center justify-center gap-1 h-8 sm:h-auto px-2.5 sm:px-4 sm:py-2 rounded-full bg-gradient-to-r from-[#141413] to-[#292524] dark:from-[#0F766E] dark:to-[#0D9488] text-white text-xs font-semibold shadow-md active:scale-95 cursor-pointer"
             >
-              <ShoppingBag className="w-4 h-4" />
+              <ShoppingBag className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               <span className="hidden sm:inline">{t("bagBtn")}</span>
-              <span className="inline-flex items-center justify-center min-w-5 h-5 px-1 rounded-full bg-white text-[#141413] text-[10px] font-mono font-bold">
+              <span className="inline-flex items-center justify-center min-w-4 h-4 sm:min-w-5 sm:h-5 px-1 rounded-full bg-white text-[#141413] text-[10px] font-mono font-bold">
                 {cartCount}
               </span>
             </button>

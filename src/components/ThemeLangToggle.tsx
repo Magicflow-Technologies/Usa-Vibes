@@ -13,21 +13,31 @@ export default function ThemeLangToggle({
   compact = false,
   onDarkHeader = false,
 }: ThemeLangToggleProps) {
-  const { theme, toggleTheme, lang, setLang, t } = useAppPreferences();
+  const { theme, toggleTheme, lang, setLang, toggleLang, t } = useAppPreferences();
 
   const shellClass = onDarkHeader
     ? "bg-white/10 border-white/15 text-white"
-    : "bg-white/80 dark:bg-white/10 border-[#E2DBD1] dark:border-white/15 text-[#141413] dark:text-[#F5F5F4]";
+    : "bg-white/85 dark:bg-white/10 border-[#E2DBD1] dark:border-white/15 text-[#141413] dark:text-[#F5F5F4]";
 
   return (
-    <div className="inline-flex items-center gap-1.5 sm:gap-2">
-      {/* Selector ES / EN */}
+    <div className="inline-flex items-center gap-1 sm:gap-2">
+      {/* Móvil (< sm): 1 solo botón táctil que alterna ES <-> EN (ahorra 44px en pantallas de 360px) */}
+      <button
+        type="button"
+        onClick={toggleLang}
+        aria-label="Cambiar idioma"
+        className={`sm:hidden inline-flex items-center justify-center min-w-8 h-8 px-2 rounded-full border backdrop-blur-md text-[11px] font-bold uppercase transition-all active:scale-95 cursor-pointer ${shellClass}`}
+      >
+        {lang.toUpperCase()}
+      </button>
+
+      {/* Tablet / PC (sm+): selector doble ES | EN */}
       <div
-        className={`inline-flex items-center rounded-full border p-0.5 backdrop-blur-md ${shellClass}`}
+        className={`hidden sm:inline-flex items-center rounded-full border p-0.5 backdrop-blur-md ${shellClass}`}
         role="group"
         aria-label="Language"
       >
-        <Globe className="w-3.5 h-3.5 mx-1.5 opacity-70 hidden sm:block" />
+        <Globe className="w-3.5 h-3.5 mx-1.5 opacity-70" />
         <button
           type="button"
           onClick={() => setLang("es")}
@@ -61,7 +71,8 @@ export default function ThemeLangToggle({
         type="button"
         onClick={toggleTheme}
         title={theme === "light" ? t("darkMode") : t("lightMode")}
-        className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full border backdrop-blur-md text-[11px] font-semibold transition-all cursor-pointer hover:scale-[1.02] ${shellClass}`}
+        aria-label={theme === "light" ? t("darkMode") : t("lightMode")}
+        className={`inline-flex items-center justify-center gap-1.5 min-w-8 h-8 sm:h-auto sm:px-3 sm:py-1.5 rounded-full border backdrop-blur-md text-[11px] font-semibold transition-all active:scale-95 cursor-pointer ${shellClass}`}
       >
         {theme === "light" ? (
           <>

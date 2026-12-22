@@ -45,11 +45,11 @@ export default function LabelPrintModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4"
       onClick={onClose}
     >
       <div
-        className="bg-white dark:bg-[#111625] text-[#141413] dark:text-[#F5F5F4] rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl border border-[#E8E3DC] dark:border-white/15"
+        className="bg-white dark:bg-[#111625] text-[#141413] dark:text-[#F5F5F4] rounded-t-3xl sm:rounded-3xl max-w-2xl w-full max-h-[92dvh] overflow-y-auto shadow-2xl border border-[#E8E3DC] dark:border-white/15 pb-safe"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="px-6 py-4 border-b border-[#E8E3DC] dark:border-white/10 flex items-center justify-between">
@@ -118,7 +118,7 @@ export default function LabelPrintModal({
           <div className="flex justify-center bg-[#F4F1EC] dark:bg-black/30 p-6 rounded-xl border border-dashed border-[#D6CFC5] dark:border-white/15 max-h-[380px] overflow-y-auto text-[#141413]">
             <div id="printable-label-area" className="w-full flex justify-center">
               {layout === "thermal" ? (
-                <div className="w-[300px] bg-white rounded-xl border-2 border-[#141413] p-4 flex items-center gap-4 shadow-xs">
+                <div className="w-full max-w-[300px] bg-white rounded-xl border-2 border-[#141413] p-3.5 sm:p-4 flex items-center gap-3 sm:gap-4 shadow-xs">
                   <div className="w-24 h-24 shrink-0 bg-white border border-[#E8E3DC] rounded-lg flex items-center justify-center p-1">
                     {qrDataUrl ? (
                       <img src={qrDataUrl} alt={`QR ${product.sku}`} className="w-full h-full" />
